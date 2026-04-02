@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GVSU Parking Guide</title>
+    <meta name="description" content="Quick guide for GVSU Alumni & Visitor Parking">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* GVSU Colors */
+            --gvsu-blue: #0065a4;
+            --gvsu-blue-light: #3384b6;
+            --gvsu-black: #000000;
+            --gvsu-white: #ffffff;
+            
+            /* Status Colors */
+            --status-free: #10b981;
+            --status-free-bg: rgba(16, 185, 129, 0.15);
+            --status-paid: #f59e0b;
+            --status-paid-bg: rgba(245, 158, 11, 0.15);
+            --status-permit: #3b82f6;
+            --status-permit-bg: rgba(59, 130, 246, 0.15);
+            --status-closed: #ef4444;
+            --status-closed-bg: rgba(239, 68, 68, 0.15);
+
+            /* Theme */
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --border-glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 101, 164, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 101, 164, 0.1), transparent 25%);
+            background-attachment: fixed;
+            padding-bottom: 2rem;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding-top: 1rem;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            background: linear-gradient(135deg, #fff, #93c5fd);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Glassmorphism Cards */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease;
+        }
+
+        .card:active {
+            transform: scale(0.99);
+        }
+
+        /* Controls */
+        .controls-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-wrapper label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="date"], input[type="time"] {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-glass);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            width: 100%;
+            transition: border-color 0.2s;
+        }
+
+        input[type="date"]:focus, input[type="time"]:focus {
+            border-color: var(--gvsu-blue-light);
+        }
+
+        /* Quick Time Selectors */
+        .quick-times {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding-bottom: 0.5rem;
+        }
+
+        .time-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .time-btn.active {
+            background: var(--gvsu-blue);
+            border-color: var(--gvsu-blue-light);
+            font-weight: 600;
+        }
+
+        /* Status Dashboard */
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .status-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .pill {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 1.5rem 0 0.75rem 0;
+            padding-left: 0.5rem;
+        }
+
+        /* Recommendations */
+        .recommendation {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 1rem;
+            align-items: center;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid transparent;
+        }
+
+        .status-free { border-left-color: var(--status-free); background: var(--status-free-bg); }
+        .status-paid { border-left-color: var(--status-paid); background: var(--status-paid-bg); }
+        .status-permit { border-left-color: var(--status-permit); background: var(--status-permit-bg); }
+        .status-closed { border-left-color: var(--status-closed); background: var(--status-closed-bg); }
+
+        .rec-icon {
+            font-size: 1.5rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .rec-content h3 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .rec-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .lots-badge {
+            display: inline-block;
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Timeline */
+        .timeline-container {
+            margin-top: 1.5rem;
+            background: rgba(0,0,0,0.2);
+            padding: 1rem;
+            border-radius: 12px;
+        }
+
+        .timeline-title {
+            font-size: 0.8rem;
+            text-align: center;
+            margin-bottom: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .timeline {
+            display: flex;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .tl-segment {
+            height: 100%;
+        }
+
+        .tl-free { background-color: var(--status-free); }
+        .tl-permit { background-color: var(--status-permit); opacity: 0.8; }
+        .tl-paid { background-color: var(--status-paid); opacity: 0.8; }
+        .tl-closed { background-color: var(--status-closed); opacity: 0.8;}
+
+        .timeline-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* External Links */
+        .link-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-glass);
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .btn-primary {
+            background: var(--gvsu-blue);
+            border-color: var(--gvsu-blue-light);
+        }
+
+        .btn-primary:hover {
+            background: var(--gvsu-blue-light);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-top: 1rem;
+            font-size: 0.75rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        /* Specific styles for current time indicator */
+        .current-time-marker {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: white;
+            box-shadow: 0 0 4px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+        .current-time-marker::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            width: 10px;
+            height: 10px;
+            background-color: white;
+            border-radius: 50%;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>GVSU Parking Guide</h1>
+            <div class="subtitle">For Alumni & Visitors • Allendale</div>
+        </header>
+
+        <div class="card controls-group">
+            <div class="input-wrapper">
+                <label for="date-select">1. Select Date</label>
+                <input type="date" id="date-select" onclick="try{this.showPicker()}catch(e){}">
+            </div>
+            
+            <div class="input-wrapper">
+                <label for="time-select">2. Select Arrival Time</label>
+                <input type="time" id="time-select" onclick="try{this.showPicker()}catch(e){}">
+            </div>
+
+            <div class="quick-times" id="quick-times-container">
+                <button class="time-btn" data-time="06:00">6:00 AM</button>
+                <button class="time-btn" data-time="07:00">7:00 AM</button>
+                <button class="time-btn" data-time="08:00">8:00 AM</button>
+                <button class="time-btn" data-time="09:00">9:00 AM</button>
+                <button class="time-btn" data-time="10:00">10:00 AM</button>
+                <button class="time-btn" data-time="11:00">11:00 AM</button>
+                <button class="time-btn" data-time="12:00">12:00 PM</button>
+                <button class="time-btn" data-time="13:00">1:00 PM</button>
+                <button class="time-btn" data-time="14:00">2:00 PM</button>
+                <button class="time-btn" data-time="15:00">3:00 PM</button>
+                <button class="time-btn" data-time="16:00">4:00 PM</button>
+                <button class="time-btn" data-time="17:00">5:00 PM</button>
+                <button class="time-btn" data-time="17:30">5:30 PM</button>
+                <button class="time-btn" data-time="18:00">6:00 PM</button>
+                <button class="time-btn" data-time="18:45">6:45 PM</button>
+                <button class="time-btn" data-time="19:30">7:30 PM</button>
+                <button class="time-btn" data-time="20:30">8:30 PM</button>
+                <button class="time-btn" data-time="21:30">9:30 PM</button>
+                <button class="time-btn" data-time="23:00">11:00 PM</button>
+            </div>
+        </div>
+
+        <div id="status-display">
+            <!-- Dynamically populated -->
+        </div>
+
+        <div class="link-grid">
+            <a href="https://map.gvsu.edu/?id=2127#!ce/80525?ct/76175,88104,77572,81500" target="_blank" class="btn">
+                🗺️ Allendale Map
+            </a>
+            <a href="https://parkmobile.io/" target="_blank" class="btn btn-primary">
+                📱 ParkMobile App
+            </a>
+        </div>
+
+        <div class="card" style="margin-top: 1.5rem; text-align: center; padding: 1rem;">
+            <h3 style="font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--text-main);">Parking Seasons (Approximate)</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                <strong>Fall/Winter:</strong> Late August &mdash; Early May<br>
+                <strong>Spring/Summer:</strong> Early May &mdash; Late August
+            </p>
+            <p style="font-size: 0.75rem; color: var(--status-free); margin-top: 0.5rem;">
+                * During Spring/Summer, Allendale S-lots are generally FREE without a permit!
+            </p>
+        </div>
+
+        <div class="footer">
+            <p><strong>Parking Services:</strong> 616-331-7275</p>
+            <p>11106 Service Dr, Allendale MI</p>
+            <p style="margin-top: 0.5rem; opacity: 0.7;">This tool uses published M-F / Weekend logic. Spring/Summers and holidays may differ. Always verify signage.</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const dateSelect = document.getElementById('date-select');
+        const timeSelect = document.getElementById('time-select');
+        const statusDisplay = document.getElementById('status-display');
+        const quickTimeBtns = document.querySelectorAll('.time-btn');
+
+        // Initialize state
+        const today = new Date();
+        
+        // Format date to YYYY-MM-DD in local time
+        const formatDate = (date) => {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        };
+
+        // Format time to HH:MM in local time
+        const formatTime = (date) => {
+            const h = String(date.getHours()).padStart(2, '0');
+            const m = String(date.getMinutes()).padStart(2, '0');
+            return `${h}:${m}`;
+        };
+
+        // Set initial values
+        dateSelect.value = formatDate(today);
+        timeSelect.value = formatTime(today);
+
+        // Event Listeners
+        dateSelect.addEventListener('change', updateUI);
+        timeSelect.addEventListener('change', () => {
+            updateQuickTimeButtons();
+            updateUI();
+        });
+
+        quickTimeBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                timeSelect.value = e.target.dataset.time;
+                updateQuickTimeButtons();
+                updateUI();
+            });
+        });
+
+        function updateQuickTimeButtons() {
+            quickTimeBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.time === timeSelect.value);
+            });
+        }
+
+        // Add a current time button if viewing today
+        function setupCurrentTimeButton() {
+            const isToday = dateSelect.value === formatDate(new Date());
+            let currentBtn = document.getElementById('btn-now');
+            
+            if (isToday) {
+                if (!currentBtn) {
+                    currentBtn = document.createElement('button');
+                    currentBtn.id = 'btn-now';
+                    currentBtn.className = 'time-btn';
+                    currentBtn.innerHTML = '🎯 Right Now';
+                    currentBtn.addEventListener('click', () => {
+                        const now = new Date();
+                        timeSelect.value = formatTime(now);
+                        updateQuickTimeButtons();
+                        updateUI();
+                    });
+                    document.getElementById('quick-times-container').prepend(currentBtn);
+                }
+                const now = new Date();
+                currentBtn.dataset.time = formatTime(now);
+            } else if (currentBtn) {
+                currentBtn.remove();
+            }
+            updateQuickTimeButtons();
+        }
+
+        // Logic Engine
+        function analyzeParking(dateStr, timeStr) {
+            // Parse local date explicitly avoiding UTC shifts
+            const [y, m, d] = dateStr.split('-');
+            const dateObj = new Date(y, m - 1, d);
+            
+            const [hours, mins] = timeStr.split(':').map(Number);
+            const timeInMinutes = hours * 60 + mins;
+            
+            const dayOfWeek = dateObj.getDay(); // 0=Sun, 1=Mon...6=Sat
+            
+            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+            const isSunday = dayOfWeek === 0;
+            const isSaturday = dayOfWeek === 6;
+            const isFriday = dayOfWeek === 5;
+            
+            // Time boundaries (in minutes)
+            const T_3AM = 3 * 60;
+            const T_6AM = 6 * 60;
+            const T_7AM = 7 * 60;
+            const T_5PM = 17 * 60;
+            const T_630PM = 18 * 60 + 30;
+            const T_8PM = 20 * 60;
+
+            let permitEndTime = isFriday ? T_5PM : T_630PM;
+
+            /* Calculate State */
+            let isOvernight = timeInMinutes >= T_3AM && timeInMinutes < T_6AM;
+            
+            // Commuter / Faculty rules
+            let sfFree = false;
+            let sfDesc = "";
+
+            if (isSunday) {
+                sfFree = true;
+                sfDesc = "Free all day on Sundays.";
+            } else if (isSaturday) {
+                sfFree = true;
+                sfDesc = "Free all day on Saturdays.";
+            } else {
+                if (timeInMinutes < T_3AM) {
+                    sfFree = true;
+                    sfDesc = "Free late night (ends at 3 AM).";
+                } else if (timeInMinutes >= permitEndTime) {
+                    sfFree = true;
+                    sfDesc = `Free after ${isFriday ? '5:00 PM' : '6:30 PM'}!`;
+                } else {
+                    sfFree = false;
+                    sfDesc = `Permit strictly required until ${isFriday ? '5:00 PM' : '6:30 PM'}.`;
+                }
+            }
+
+            // Pay to park rules (ParkMobile)
+            let ptpFree = false;
+            let ptpDesc = "";
+
+            if (isSunday) {
+                ptpFree = true;
+                ptpDesc = "Free all day on Sundays.";
+            } else {
+                if (timeInMinutes < T_7AM || timeInMinutes >= T_8PM) {
+                    ptpFree = true;
+                    ptpDesc = "Free before 7 AM and after 8 PM.";
+                } else {
+                    ptpFree = false;
+                    ptpDesc = "Payment required (7 AM - 8 PM).";
+                }
+            }
+
+            // Overall Status logic
+            let title = "";
+            let overallPill = "";
+            let pillColor = "";
+
+            if (isOvernight) {
+                title = "Overnight Parking Ban";
+                overallPill = "RESTRICTED";
+                pillColor = "var(--status-closed)";
+            } else if (sfFree) {
+                title = "Free Parking Active!";
+                overallPill = "FREE TO PARK";
+                pillColor = "var(--status-free)";
+            } else if (!ptpFree) {
+                title = "Pay-to-Park Recommended";
+                overallPill = "PAID PARKING";
+                pillColor = "var(--status-paid)";
+            } else {
+                // Weird edge cases
+                title = "Check Signage";
+                overallPill = "MIXED";
+                pillColor = "var(--status-permit)";
+            }
+
+            // Timeline generation (0 to 24h)
+            // Segments: 0-3 (Free), 3-6 (Closed), 6-7 (Free S/F), 7-PermitEnd (Paid/Permit), PermitEnd-20 (Free S/F, Paid PTP), 20-24 (Free All)
+            let tlHtml = '';
+            
+            const addSegment = (startH, endH, type) => {
+                const width = ((endH - startH) / 24) * 100;
+                tlHtml += `<div class="tl-segment tl-${type}" style="width: ${width}%"></div>`;
+            };
+
+            if (isSunday) {
+                addSegment(0, 3, 'free');
+                addSegment(3, 6, 'closed');
+                addSegment(6, 24, 'free');
+            } else if (isSaturday) {
+                addSegment(0, 3, 'free');
+                addSegment(3, 6, 'closed');
+                addSegment(6, 7, 'free');
+                addSegment(7, 20, 'paid'); // Paid PTP, Free S/F
+                addSegment(20, 24, 'free');
+            } else {
+                const pEnd = isFriday ? 17 : 18.5;
+                addSegment(0, 3, 'free');
+                addSegment(3, 6, 'closed');
+                addSegment(6, 7, 'free');
+                addSegment(7, pEnd, 'permit');
+                addSegment(pEnd, 20, 'paid'); // Free S/F, but PTP still paid
+                addSegment(20, 24, 'free');
+            }
+
+            // Marker position
+            const markerPos = (timeInMinutes / (24 * 60)) * 100;
+            tlHtml = `<div style="position:relative" class="timeline">${tlHtml}<div class="current-time-marker" style="left: ${markerPos}%"></div></div>`;
+
+            return {
+                title, overallPill, pillColor,
+                sfFree, sfDesc,
+                ptpFree, ptpDesc,
+                isOvernight, tlHtml, dayOfWeek
+            };
+        }
+
+        const formatFriendlyTime = (timeStr) => {
+            const [h, m] = timeStr.split(':');
+            const hNum = parseInt(h);
+            const ampm = hNum >= 12 ? 'PM' : 'AM';
+            const h12 = hNum % 12 || 12;
+            return `${h12}:${m} ${ampm}`;
+        };
+
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+        function updateUI() {
+            setupCurrentTimeButton();
+
+            const dateStr = dateSelect.value;
+            const timeStr = timeSelect.value;
+
+            if (!dateStr || !timeStr) return;
+
+            const [y, m, d] = dateStr.split('-');
+            const dateObj = new Date(y, m - 1, d);
+
+            const analysis = analyzeParking(dateStr, timeStr);
+
+            let html = `
+                <div class="status-header">
+                    <h2>${analysis.title}</h2>
+                    <span class="pill" style="background: ${analysis.pillColor}20; color: ${analysis.pillColor}; border: 1px solid ${analysis.pillColor}40">
+                        ${analysis.overallPill}
+                    </span>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem">
+                    Status for <strong>${days[analysis.dayOfWeek]} at ${formatFriendlyTime(timeStr)}</strong>
+                </p>
+            `;
+
+            if (analysis.isOvernight) {
+                html += `
+                    <div class="recommendation status-closed">
+                        <div class="rec-icon">🚫</div>
+                        <div class="rec-content">
+                            <h3>No Overnight Parking (3am-6am)</h3>
+                            <div class="rec-desc">Commuter and visitor lots are closed. Only specific residential lots allow overnight parking with a resident permit. Visitors must request a 24-hour guest permit from Parking Services.</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Free option first if available
+                if (analysis.sfFree) {
+                    html += `
+                        <div class="recommendation status-free">
+                            <div class="rec-icon">🟢</div>
+                            <div class="rec-content">
+                                <h3>Park Free in Student/Faculty Lots</h3>
+                                <div class="rec-desc">${analysis.sfDesc} You can park in Commuter spaces without a permit right now.</div>
+                                <div class="lots-badge">Lots C, D, H (outer), F</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Pay to park status
+                if (analysis.ptpFree) {
+                    html += `
+                        <div class="recommendation status-free">
+                            <div class="rec-icon">🟢</div>
+                            <div class="rec-content">
+                                <h3>Park Free in Pay-to-Park Areas</h3>
+                                <div class="rec-desc">${analysis.ptpDesc} No app use required.</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="recommendation status-paid">
+                            <div class="rec-icon">📱</div>
+                            <div class="rec-content">
+                                <h3>Use ParkMobile (Pay-to-Park)</h3>
+                                <div class="rec-desc">${analysis.ptpDesc} Look for Green signs. No permit required, just pay via app.</div>
+                                <div class="lots-badge">Lots B1, C1-C2, F (partial)</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Visitor Permit Fallback
+                if (!analysis.sfFree) {
+                    html += `
+                        <div class="recommendation status-permit">
+                            <div class="rec-icon">🏢</div>
+                            <div class="rec-content">
+                                <h3>Get a Free Visitor Permit</h3>
+                                <div class="rec-desc">
+                                    Visit the Service Building (Allendale) with your photo ID and license plate to get a free daily pass for S/F lots.
+                                    <div style="margin-top: 6px;">
+                                        <a href="https://www.gvsu.edu/parking/visitor-and-guest-parking-43" target="_blank" style="color: inherit; font-weight: 600; font-size: 0.8rem;">Learn more &rarr;</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            html += `
+                <div class="timeline-container">
+                    <div class="timeline-title">${days[analysis.dayOfWeek]} Enforcement Timeline</div>
+                    ${analysis.tlHtml}
+                    <div class="timeline-labels">
+                        <span>12a</span>
+                        <span>6a</span>
+                        <span>12p</span>
+                        <span>6p</span>
+                        <span>12a</span>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item"><div class="legend-dot tl-free"></div> Free</div>
+                        <div class="legend-item"><div class="legend-dot tl-paid"></div> Paid (PTP)</div>
+                        <div class="legend-item"><div class="legend-dot tl-permit"></div> Permit Req.</div>
+                        <div class="legend-item"><div class="legend-dot tl-closed"></div> No Parking</div>
+                    </div>
+                </div>
+            `;
+
+            statusDisplay.innerHTML = `
+                <div class="card" style="animation: fadeIn 0.3s ease;">
+                    ${html}
+                </div>
+            `;
+        }
+
+        // Add a simple fade-in animation
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Init
+        updateUI();
+
+        // Update current time tick every minute if viewing today
+        setInterval(() => {
+            const isToday = dateSelect.value === formatDate(new Date());
+            if(isToday && document.getElementById('btn-now')?.classList.contains('active')) {
+                timeSelect.value = formatTime(new Date());
+                updateUI();
+            }
+        }, 60000);
+
+    </script>
+</body>
+</html>
